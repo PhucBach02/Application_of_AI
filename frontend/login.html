@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Đăng nhập</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+</head>
+<body style="font-family: 'Inter', sans-serif;">
+<div class="flex h-screen bg-[#617374] relative  w-full">
+    <!-- Left image -->
+    <!-- Left image (replaced with actual image) -->
+    <img src="images/_476871824.svg" alt="Ảnh minh họa đăng nhập" class=" md:w-[400px] lg:w-[500px] h-auto object-contain absolute left-10 top-1/2  transform -translate-y-1/2" />
+
+    <div class="w-[30%] h-screen">
+    </div>
+
+ 
+    <!-- Right form -->
+    <div class="w-[70%] flex  flex-col items-center justify-center bg-white  gap-2 rounded-[20px]">
+        <div class="w-[60%] h-[20%] flex items-end">
+            <svg width="50" height="51" viewBox="0 0 50 51" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M45.8333 10.6042V35.375C45.8333 37.3959 44.1875 39.25 42.1667 39.5L41.5208 39.5834C38.1042 40.0417 33.2917 41.4584 29.4167 43.0834C28.0625 43.6459 26.5625 42.625 26.5625 41.1459V12.1667C26.5625 11.3959 27 10.6875 27.6875 10.3125C31.5 8.25004 37.2708 6.41671 41.1875 6.08337H41.3125C43.8125 6.08337 45.8333 8.10421 45.8333 10.6042Z" fill="#000000"/>
+                <path d="M22.3125 10.3125C18.5 8.25004 12.7292 6.41671 8.81254 6.08337H8.66671C6.16671 6.08337 4.14587 8.10421 4.14587 10.6042V35.375C4.14587 37.3959 5.79171 39.25 7.81254 39.5L8.45837 39.5834C11.875 40.0417 16.6875 41.4584 20.5625 43.0834C21.9167 43.6459 23.4167 42.625 23.4167 41.1459V12.1667C23.4167 11.375 23 10.6875 22.3125 10.3125ZM10.4167 16.625H15.1042C15.9584 16.625 16.6667 17.3334 16.6667 18.1875C16.6667 19.0625 15.9584 19.75 15.1042 19.75H10.4167C9.56254 19.75 8.85421 19.0625 8.85421 18.1875C8.85421 17.3334 9.56254 16.625 10.4167 16.625ZM16.6667 26H10.4167C9.56254 26 8.85421 25.3125 8.85421 24.4375C8.85421 23.5834 9.56254 22.875 10.4167 22.875H16.6667C17.5209 22.875 18.2292 23.5834 18.2292 24.4375C18.2292 25.3125 17.5209 26 16.6667 26Z" fill="#000000"/>
+            </svg>
+
+        </div>
+
+
+
+
+        <form id="loginForm" class="h-[80%] w-[60%] flex flex-col items-center justify-center gap-4">
+            <h1 class="text-4xl font-bold text-[#0e141b] w-full mb-4 text-left">
+                Đăng nhập
+            </h1>
+            <!-- Username -->
+            <div class="mb-2 w-full">
+                <label for="username" class="block text-base font-medium text-[#0e141b] mb-2">Tên đăng nhập</label>
+                <input
+                        id="username"
+                        name="username"
+                        type="text"
+                        placeholder="Nhập tên đăng nhập"
+                        required
+                        class="w-full h-12 px-4 rounded-xl bg-[#e7edf3] text-[#0e141b] placeholder:text-[#4e7397] focus:outline-none border-none"
+                />
+            </div>
+
+            <!-- Password -->
+            <div class="relative mb-2 w-full">
+                <label for="password" class="block text-base font-medium text-[#0e141b] mb-2">Mật khẩu</label>
+                <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        placeholder="Nhập mật khẩu"
+                        required
+                        class="w-full h-12 px-4 pr-12 rounded-xl bg-[#e7edf3] text-[#0e141b] placeholder:text-[#4e7397]  focus:outline-none border-none"
+                />
+                <button type="button" id="togglePassword"
+                        class="absolute right-4 top-[70%] transform -translate-y-1/2 text-black focus:outline-none"
+                >
+                    <svg id="eyeIcon" width="24" height="24" fill="none"></svg>
+                </button>
+            </div>
+            <div class="flex items-center justify-between mt-2 w-full ">
+                <!-- Checkbox -->
+                <div class="flex">
+                    <input
+                            id="isAdmin"
+                            type="checkbox"
+                            class="h-5 w-5 text-[#1980e6] border-[#d0dbe7] rounded focus:ring-0"
+                    />
+                    <label for="isAdmin" class="ml-3 text-sm text-[#0e141b] ">Bạn là quản trị viên?</label>
+                </div>
+                <!-- Quên mật khẩu -->
+                <p class="text-sm font-bold text-center text-[#4e7397] underline">
+                    <a href="forgot_password.html">Quên mật khẩu?</a>
+                </p>
+            </div>
+
+
+            <!-- Submit -->
+            <button
+                    type="submit"
+                    class="w-full h-12 bg-[#000000] hover:bg-[#5A5C5D] text-white  font-bold rounded-xl"
+            >
+                Đăng nhập
+            </button>
+
+
+            <!-- Thông báo -->
+            <p id="message" class="text-sm text-center text-red-600 font-medium"></p>
+
+            <!-- HOẶC -->
+            <div class="w-full flex items-center gap-2">
+                <div class="h-px flex-grow bg-gray-300"></div>
+                <span class="text-sm text-[#4e7397]">HOẶC</span>
+                <div class="h-px flex-grow bg-gray-300"></div>
+            </div>
+
+            <!-- Đăng ký -->
+            <a
+                    href="register.html"
+                    class="w-full block text-center h-10 border border-[#d0dbe7] bg-white text-[#0e141b] rounded-xl font-bold hover:bg-slate-100 leading-10"
+            >
+                Đăng ký
+            </a>
+
+
+        </form>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    if (window.location.href.includes("login.html")) {
+      fetch("https://book-filter.project.io.vn/api/con/check_session", { credentials: "include" })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "logged_in") {
+            if (data.role === "admin") {
+              window.location.href = "admin.html";
+            } else {
+              window.location.href = "user.html";
+            }
+          }
+        });
+    }
+
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+    const eyeIcon = document.getElementById("eyeIcon");
+
+    let isVisible = false;
+
+    function updateEyeIcon() {
+     eyeIcon.innerHTML = isVisible
+        ? `<path d="M15.58 12C15.58 13.98 13.98 15.58 12 15.58C10.02 15.58 8.42004 13.98 8.42004 12C8.42004 10.02 10.02 8.42004 12 8.42004C13.98 8.42004 15.58 10.02 15.58 12Z" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+           <path d="M12 20.27C15.53 20.27 18.82 18.19 21.11 14.59C22.01 13.18 22.01 10.81 21.11 9.39997C18.82 5.79997 15.53 3.71997 12 3.71997C8.46997 3.71997 5.17997 5.79997 2.88997 9.39997C1.98997 10.81 1.98997 13.18 2.88997 14.59C5.17997 18.19 8.46997 20.27 12 20.27Z" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`
+        : `<path d="M14.53 9.47004L9.47004 14.53C8.82004 13.88 8.42004 12.99 8.42004 12C8.42004 10.02 10.02 8.42004 12 8.42004C12.99 8.42004 13.88 8.82004 14.53 9.47004Z" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17.82 5.76998C16.07 4.44998 14.07 3.72998 12 3.72998C8.46997 3.72998 5.17997 5.80998 2.88997 9.40998C1.98997 10.82 1.98997 13.19 2.88997 14.6C3.67997 15.84 4.59997 16.91 5.59997 17.77" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8.42004 19.5301C9.56004 20.0101 10.77 20.2701 12 20.2701C15.53 20.2701 18.82 18.1901 21.11 14.5901C22.01 13.1801 22.01 10.8101 21.11 9.40005C20.78 8.88005 20.42 8.39005 20.05 7.93005" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15.5099 12.7C15.2499 14.11 14.0999 15.26 12.6899 15.52" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.47 14.53L2 22" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 2L14.53 9.47" stroke="#292D32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+
+    togglePassword.addEventListener("click", () => {
+      isVisible = !isVisible;
+      passwordInput.type = isVisible ? "text" : "password";
+      updateEyeIcon();
+    });
+
+    updateEyeIcon();
+</script>
+<script src="../js/script.js"></script>
+</body>
+</html>

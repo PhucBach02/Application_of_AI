@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trang Quản Trị - Quản Lý Sách</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto+Flex:wght@400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    tr.new-book {
+      background-color: #b2d2ef; /* Màu nền nhẹ để nổi bật */
+      transition: background-color 2s ease-out;
+    }
+    .popup-overlay {
+      position: fixed inset-0 bg-gray-900/50 flex items-center justify-center opacity-0 transition-opacity duration-300;
+    }
+    .popup-container {
+      background-color: white;
+      padding: 1.5rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      width: 400px;
+    }
+    .popup-enter {
+      opacity: 1;
+    }
+    .filter-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    .filter-wrapper select {
+      padding-left: 2.5rem;
+    }
+    .filter-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    #progressBar {
+      width: 100%;
+      height: 20px;
+      background-color: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 10px;
+      position: relative;
+    }
+    #progress {
+      height: 100%;
+      background-color: #4CAF50;
+      width: 0;
+      transition: width 0.3s ease-in-out;
+      position: relative;
+    }
+    #fileName {
+      position: absolute;
+      top: -20px;
+      left: 0;
+      font-size: 12px;
+      color: #333;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      text-align: center;
+    }
+    .drop-zone {
+      border: 2px dashed #000;
+      padding: 20px;
+      text-align: center;
+      background-color: #e6f3ff;
+      border-radius: 8px;
+      cursor: pointer;
+      position: relative;
+    }
+    .drop-zone.dragover {
+      background-color: #cce5ff;
+      border-color: #0056b3;
+    }
+    .selected-file {
+      font-size: 14px;
+      color: #000;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .drop-zone-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .hidden-content {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 font-poppins text-gray-800">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="w-64 bg-white border-r shadow-lg flex flex-col fixed h-screen">
+
+    <div class="pt-12 pb-6 pl-3 flex items-end space-x-3">
+      <img src="../images/Icon-user.svg" alt="Avatar" class="w-10 h-10">
+      <span class="font-semibold text-[#000000]">Admin Name</span>
+    </div>
+    <nav class="flex-1 flex flex-col gap-3">
+      <h4 class="px-4 py-3 text-[rgba(0,0,0,0.4)]">Dashboard</h4>
+      <a href="#" id="statsLink" class="block px-4 py-3 flex items-center space-x-2 hover:bg-black hover:text-white group w-[90%] mx-auto rounded-[12px]">
+        <svg class="w-7 h-7 fill-[#000000] group-hover:fill-white" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10.9374 12.7345C11.0705 12.6577 11.1809 12.5472 11.2577 12.4142C11.3345 12.2811 11.375 12.1302 11.3749 11.9766V4.10156C11.3741 3.96206 11.34 3.82477 11.2754 3.70113C11.2108 3.5775 11.1175 3.47111 11.0034 3.39083C10.8893 3.31056 10.7577 3.25873 10.6195 3.23967C10.4813 3.22061 10.3405 3.23486 10.209 3.28125C7.65505 4.18514 5.50729 5.97039 4.15181 8.31608C2.79632 10.6618 2.32201 13.414 2.81413 16.0781C2.83964 16.2159 2.89786 16.3455 2.98389 16.4561C3.06992 16.5667 3.18125 16.655 3.30851 16.7136C3.4232 16.7672 3.54831 16.7949 3.67492 16.7945C3.82849 16.7946 3.97938 16.7542 4.11242 16.6775L10.9374 12.7345ZM9.62492 5.42719V11.4712L4.38804 14.4933C4.37492 14.3281 4.37492 14.1619 4.37492 14C4.37647 12.2263 4.86742 10.4875 5.79372 8.97492C6.72002 7.46235 8.04574 6.23472 9.62492 5.42719ZM25.3749 14C25.3758 16.4972 24.5549 18.9252 23.0389 20.9096C21.5229 22.8939 19.396 24.3242 16.9865 24.9799C14.5769 25.6355 12.0185 25.48 9.7061 24.5374C7.39368 23.5948 5.45569 21.9174 4.19117 19.7641C4.13222 19.6646 4.09357 19.5544 4.07744 19.44C4.06132 19.3255 4.06805 19.2089 4.09724 19.097C4.12643 18.9852 4.1775 18.8802 4.2475 18.7882C4.3175 18.6962 4.40505 18.6189 4.50507 18.5609L13.1249 13.5439V3.5C13.1249 3.26794 13.2171 3.04538 13.3812 2.88128C13.5453 2.71719 13.7679 2.625 13.9999 2.625C15.9849 2.62601 17.9352 3.14621 19.657 4.13394C21.3788 5.12168 22.8123 6.5426 23.8152 8.25563C23.8273 8.27313 23.8382 8.29063 23.8491 8.30922C23.8601 8.32781 23.871 8.34969 23.8809 8.36937C24.8623 10.0835 25.3774 12.0248 25.3749 14Z" fill="currentColor"/>
+        </svg>
+        <span class="font-bold text-[#000000] group-hover:text-white">Thống kê</span>
+      </a>
+      <a href="#" id="booksLink" class="block px-4 py-3 flex items-center space-x-2 hover:bg-black hover:text-white group w-[90%] mx-auto rounded-[12px]">
+        <svg class="w-7 h-7 fill-[#000000] group-hover:fill-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path opacity="0.4" d="M16.0755 2H19.4615C20.8637 2 22 3.14585 22 4.55996V7.97452C22 9.38864 20.8637 10.5345 19.4615 10.5345H16.0755C14.6732 10.5345 13.537 9.38864 13.537 7.97452V4.55996C13.537 3.14585 14.6732 2 16.0755 2Z" fill="currentColor" fill-opacity="0.7"/>
+          <path d="M7.9248 13.4658C9.3269 13.466 10.4628 14.6114 10.4629 16.0254V19.4404C10.4627 20.8533 9.3268 21.9998 7.9248 22H4.53809C3.13615 21.9998 2.00021 20.8533 2 19.4404V16.0254C2.00005 14.6115 3.13605 13.4661 4.53809 13.4658H7.9248ZM19.4619 13.4658C20.864 13.4661 22 14.6115 22 16.0254V19.4404C21.9998 20.8533 20.8639 21.9998 19.4619 22H16.0752C14.6732 21.9998 13.5373 20.8533 13.5371 19.4404V16.0254C13.5372 14.6114 14.6731 13.466 16.0752 13.4658H19.4619ZM7.9248 2C9.3268 2.00017 10.4627 3.14575 10.4629 4.55957V7.97461C10.4628 9.38858 9.3269 10.534 7.9248 10.5342H4.53809C3.13605 10.5339 2.00005 9.38853 2 7.97461V4.55957C2.00021 3.14579 3.13615 2.00024 4.53809 2H7.9248Z" fill="currentColor"/>
+        </svg>
+        <span class="font-bold text-[#000000] group-hover:text-white">Quản lý sách</span>
+      </a>
+    </nav>
+    <div class="p-4 text-sm text-center">
+      <span class="font-poppins font-semibold">fetel</span><span class="font-roboto font-bold text-[#1175bc]">@HCMUS</span>
+    </div>
+  </aside>
+
+  <!-- Content -->
+  <div class="flex-1 flex flex-col ml-64">
+    <!-- Header -->
+    <header class="bg-white shadow-lg p-4 flex justify-between items-center sticky top-0 z-10">
+      <div class="flex items-center space-x-3">
+        <svg class="w-10" viewBox="0 0 50 51" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M45.8333 10.6042V35.375C45.8333 37.3959 44.1875 39.25 42.1667 39.5L41.5208 39.5834C38.1042 40.0417 33.2917 41.4584 29.4167 43.0834C28.0625 43.6459 26.5625 42.625 26.5625 41.1459V12.1667C26.5625 11.3959 27 10.6875 27.6875 10.3125C31.5 8.25004 37.2708 6.41671 41.1875 6.08337H41.3125C43.8125 6.08337 45.8333 8.10421 45.8333 10.6042Z" fill="#000000"/>
+          <path d="M22.3125 10.3125C18.5 8.25004 12.7292 6.41671 8.81254 6.08337H8.66671C6.16671 6.08337 4.14587 8.10421 4.14587 10.6042V35.375C4.14587 37.3959 5.79171 39.25 7.81254 39.5L8.45837 39.5834C11.875 40.0417 16.6875 41.4584 20.5625 43.0834C21.9167 43.6459 23.4167 42.625 23.4167 41.1459V12.1667C23.4167 11.375 23 10.6875 22.3125 10.3125ZM10.4167 16.625H15.1042C15.9584 16.625 16.6667 17.3334 16.6667 18.1875C16.6667 19.0625 15.9584 19.75 15.1042 19.75H10.4167C9.56254 19.75 8.85421 19.0625 8.85421 18.1875C8.85421 17.3334 9.56254 16.625 10.4167 16.625ZM16.6667 26H10.4167C9.56254 26 8.85421 25.3125 8.85421 24.4375C8.85421 23.5834 9.56254 22.875 10.4167 22.875H16.6667C17.5209 22.875 18.2292 23.5834 18.2292 24.4375C18.2292 25.3125 17.5209 26 16.6667 26Z" fill="#000000"/>
+        </svg>
+        <h1 class="text-xl font-bold text-[#000000]">HỆ THỐNG QUẢN LÝ VÀ PHÂN LOẠI SÁCH</h1>
+      </div>
+      <div class="flex items-center space-x-3">
+        <!-- <span class="font-semibold text-[#000000]">Admin Name</span> -->
+
+        <svg class="w-8 transition duration-300 transform hover:scale-125" id="logoutButton"  viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16.8 2H14.2C11 2 9 4 9 7.2V11.25H15.25C15.66 11.25 16 11.59 16 12C16 12.41 15.66 12.75 15.25 12.75H9V16.8C9 20 11 22 14.2 22H16.79C19.99 22 21.99 20 21.99 16.8V7.2C22 4 20 2 16.8 2Z" fill="#292D32"/>
+          <path d="M4.56141 11.2498L6.63141 9.17984C6.78141 9.02984 6.85141 8.83984 6.85141 8.64984C6.85141 8.45984 6.78141 8.25984 6.63141 8.11984C6.34141 7.82984 5.86141 7.82984 5.57141 8.11984L2.22141 11.4698C1.93141 11.7598 1.93141 12.2398 2.22141 12.5298L5.57141 15.8798C5.86141 16.1698 6.34141 16.1698 6.63141 15.8798C6.92141 15.5898 6.92141 15.1098 6.63141 14.8198L4.56141 12.7498H9.00141V11.2498H4.56141Z" fill="#292D32"/>
+        </svg>
+
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 p-6 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-h-[calc(100vh-5rem)]">
+      <!-- Thống kê Section -->
+      <section id="statsSection" class="space-y-6">
+        <div class="flex justify-between">
+          <h2 class="text-xl font-bold">Thống kê</h2>
+          <div class="flex items-center gap-8">
+            <button id="exportButton" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Xuất biểu đồ</button>
+            <button id="exportDataButton" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Xuất dữ liệu</button>
+          </div>
+        </div>
+
+        <div class="space-y-6 flex flex-col">
+          <div class="bg-white p-4 rounded-lg shadow h-[500px]">
+            <h3 class="text-base font-bold mb-6">Số lượng sách theo thể loại</h3>
+            <div class="flex flex-row items-center justify-center gap-[10%]">
+              <canvas id="chart1" width="400" height="400"></canvas>
+              <div id="customLegend" class="flex flex-col gap-1 ml-6 text-sm  font-semibold"></div>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-lg shadow h-[500px]">
+            <h3 class="text-base font-bold mb-4">Độc giả theo độ tuổi</h3>
+            <canvas id="chart2" class="h-full w-full"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quản lý sách Section -->
+      <section id="booksSection" class="hidden space-y-6">
+        <h2 class="text-xl font-bold">Quản lý sách</h2>
+        <div class="flex items-center space-x-4">
+          <input type="search" id="searchInput" placeholder="Tìm kiếm sách..." class="w-1/3 p-2 border rounded-lg focus:outline-none bg-[#D8DADC] focus:ring-2 focus:ring-[#5A5C5D]">
+          <div class="filter-wrapper">
+            <svg class="filter-icon" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20.5999 4.59998V6.79998C20.5999 7.59998 20.0999 8.59998 19.5999 9.09998L15.2999 12.9C14.6999 13.4 14.2999 14.4 14.2999 15.2V19.5C14.2999 20.1 13.8999 20.9 13.3999 21.2L11.9999 22.1C10.6999 22.9 8.89988 22 8.89988 20.4V15.1C8.89988 14.4 8.49989 13.5 8.09989 13L7.62989 12.51C7.31989 12.18 7.25989 11.68 7.50989 11.29L12.6299 3.06998C12.8099 2.77998 13.1299 2.59998 13.4799 2.59998H18.5999C19.6999 2.59998 20.5999 3.49998 20.5999 4.59998Z" fill="currentColor"/>
+              <path d="M10.3499 4.12998L6.7999 9.81998C6.4599 10.37 5.6799 10.45 5.2299 9.97998L4.2999 8.99998C3.7999 8.49998 3.3999 7.59998 3.3999 6.99998V4.69998C3.3999 3.49998 4.2999 2.59998 5.3999 2.59998H9.4999C10.2799 2.59998 10.7599 3.45998 10.3499 4.12998Z" fill="currentColor"/>
+            </svg>
+            <select id="genreFilter" class="w-[150px] text-sm font-semibold p-2 border rounded-lg bg-[#D8DADC] focus:outline-none focus:ring-2 focus:ring-[#5A5C5D]">
+              <option value="">Tất cả</option>
+              <option value="Thiếu nhi">Thiếu nhi</option>
+              <option value="Khoa học">Khoa học</option>
+              <option value="Văn học">Văn học</option>
+              <option value="Tiểu thuyết">Tiểu thuyết</option>
+              <option value="Lịch sử">Lịch sử</option>
+              <option value="Tình yêu">Tình yêu</option>
+              <option value="Trinh thám">Trinh thám</option>
+              <option value="Kinh dị">Kinh dị</option>
+            </select>
+          </div>
+          <button id="btnAddBook" class="bg-black text-white px-4 py-2 text-sm font-semibold rounded-lg hover:bg-[#5A5C5D]">Thêm sách</button>
+        </div>
+        <div class="overflow-y-auto max-h-[calc(100vh-250px)] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <table class="w-full bg-white rounded-lg shadow">
+            <thead class="bg-[#F3F6F9] border-2 border-[#E2E8F0] rounded-t-lg sticky top-0">
+            <tr class="text-center font-semibold text-[#464E5F] text-sm">
+              <th class="p-3 w-[5%]">ID</th>
+              <th class="p-3 w-[20%]">Tiêu đề</th>
+              <th class="p-3 w-[15%]">Tác giả</th>
+              <th class="p-3 w-[15%]">Thể loại</th>
+              <th class="p-3 w-[20%]">Từ khóa</th>
+              <th class="p-3 w-[10%]">Chi tiết</th>
+              <th class="p-3 w-[10%]">Cập nhật</th>
+              <th class="p-3 w-[5%]">Xóa</th>
+            </tr>
+            </thead>
+            <tbody id="table-body" class="overflow-y-auto max-h-[calc(100vh-280px)] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<!-- Popup chọn thể loại để xuất dữ liệu -->
+<div id="exportDataPopup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white p-6 rounded-lg w-96">
+    <h3 class="text-lg font-bold mb-4">Chọn thể loại để xuất</h3>
+    <select id="genreSelect" class="w-full p-2 border border-[#5A5C5D] rounded mb-4 dropdown-down">
+      <option value="">Tất cả</option>
+      <!-- Các thể loại sẽ được thêm động bằng JavaScript -->
+    </select>
+    <div class="flex justify-end gap-4">
+      <button id="cancelExportData" class="bg-gray-300 text-black px-4 py-2 text-sm font-semibold rounded hover:bg-gray-400">Hủy</button>
+      <button id="confirmExportData" class="bg-black text-white px-4 py-2 text-sm font-semibold rounded-lg hover:bg-[#5A5C5D]">Xuất</button>
+    </div>
+  </div>
+</div>
+<!-- Popup Thêm sách thủ công -->
+<div id="popupManual" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white rounded-xl w-[560px] p-6 relative">
+    <div class="flex justify-between item-center">
+      <h2 class="text-xl uppercase font-bold mb-4">Thêm sách</h2>
+      <button id="btnAddFile" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Thêm bằng tệp</button>
+    </div>
+    <div class="flex flex-col gap-2">
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Tiêu đề <span class="text-[#FE3D31]">*</span></label>
+        <input type="text" id="inputTitle" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Tiêu đề">
+      </div>
+      <div class="col-span-2">
+        <label class="block mb-1 text-[10px] font-medium text-[#A6A9B8]">Mô tả <span class="text-[#FE3D31]">*</span></label>
+        <textarea id="inputDescription" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm resize-none" rows="4" placeholder="Mô tả về sách..."></textarea>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Tác giả <span class="text-[#FE3D31]">*</span></label>
+        <input type="text" id="inputAuthor" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Tác giả">
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Thể loại <span class="text-[#FE3D31]">*</span></label>
+        <div class="flex justify-between">
+          <input type="text" id="inputGenre" class="w-[400px] bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Thể loại">
+          <button id="btnSuggestGenre" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Gợi ý từ AI</button>
+        </div>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Từ khóa <span class="text-[#FE3D31]">*</span></label>
+        <div class="flex justify-between">
+          <input type="text" id="inputTags" class="w-[400px] bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Từ khóa">
+          <button id="btnSuggestTags" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Gợi ý từ AI</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Đối tượng <span class="text-[#FE3D31]">*</span></label>
+          <input type="text" id="inputTargetAudience" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Đối tượng">
+        </div>
+        <div>
+          <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Độ tuổi <span class="text-[#FE3D31]">*</span></label>
+          <input type="text" id="inputAgeRange" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Độ tuổi">
+        </div>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Độ khó <span class="text-[#FE3D31]">*</span></label>
+        <input type="text" id="inputDifficulty" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Độ khó">
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">URL <span class="text-[#FE3D31]">*</span></label>
+        <input type="text" id="inputImageUrl" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="https://....">
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end space-x-2">
+      <button id="btnCancelManual" class="bg-[#808C94] text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#89A0B0]" onclick="document.getElementById('popupManual').classList.add('hidden')">Hủy</button>
+      <button id="btnConfirmManual" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Thêm sách bằng tệp -->
+<div id="popupFile" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white rounded-xl w-[500px] p-6 relative">
+    <h2 class="text-xl uppercase font-bold mb-4">Thêm sách bằng tệp</h2>
+    <div class="drop-zone border-2 border-dashed border-black rounded-lg p-8 text-center bg-blue-50 cursor-pointer">
+      <div class="drop-zone-content">
+        <svg width="69" height="60" class="mb-10 mt-5" viewBox="0 0 69 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M46.208 5.70129C46.6948 5.70129 47.0897 6.09639 47.0898 6.58313C47.0898 7.06999 46.6949 7.46497 46.208 7.46497C42.0957 7.46507 38.405 10.2158 37.2334 14.1525C37.1047 14.5865 36.6701 14.8481 36.2324 14.7687L36.2285 14.7736L36.1367 14.7462C35.6703 14.6071 35.4039 14.1163 35.543 13.6495C36.9067 9.06692 41.154 5.7014 46.208 5.70129Z" fill="#000000" stroke="#F9FFF9" stroke-width="0.3"/>
+          <path d="M56.4522 42.4384H52.0618C51.6578 42.4384 51.3301 42.1107 51.3301 41.7067C51.3301 41.3027 51.6578 40.9749 52.0618 40.9749H56.4522C62.504 40.9749 67.4281 36.0509 67.4281 29.999C67.4281 23.9471 62.504 19.023 56.4522 19.023H56.3466C56.1344 19.023 55.9326 18.9311 55.7936 18.7706C55.6546 18.6101 55.5918 18.3974 55.6222 18.1873C55.6875 17.7315 55.7204 17.2737 55.7204 16.8279C55.7204 11.5829 51.4528 7.31531 46.2079 7.31531C44.1674 7.31531 42.2215 7.95296 40.5803 9.15978C40.2196 9.42478 39.7074 9.30718 39.4989 8.91047C34.8509 0.0596993 22.7107 -1.12887 16.4166 6.57053C13.7652 9.81417 12.7234 14.0336 13.5582 18.146C13.6502 18.6002 13.3026 19.0236 12.8411 19.0236H12.5479C6.496 19.0236 1.57193 23.9477 1.57193 29.9996C1.57193 36.0514 6.496 40.9755 12.5479 40.9755H16.9382C17.3422 40.9755 17.6699 41.3032 17.6699 41.7072C17.6699 42.1113 17.3422 42.439 16.9382 42.439H12.5479C5.6889 42.439 0.108398 36.8585 0.108398 29.9995C0.108398 23.3329 5.37995 17.8742 11.9735 17.5731C11.3541 13.3066 12.5385 9.00295 15.2835 5.64437C22.0222 -2.5996 34.9364 -1.67556 40.3955 7.51707C42.1371 6.42522 44.1299 5.85244 46.2076 5.85244C52.5622 5.85244 57.5976 11.261 57.157 17.58C63.6897 17.9463 68.8913 23.3763 68.8913 29.999C68.8913 36.8585 63.3108 42.4384 56.4518 42.4384L56.4522 42.4384Z" fill="#000000"/>
+          <path d="M34.4023 22.8496C44.5721 22.8499 52.8457 31.1242 52.8457 41.2939C52.8454 51.4634 44.5719 59.7371 34.4023 59.7373C24.2327 59.7373 15.9583 51.4637 15.958 41.2939C15.958 31.1241 24.2324 22.8496 34.4023 22.8496ZM34.4023 24.6143C25.2053 24.6143 17.7227 32.097 17.7227 41.2939C17.7229 50.4908 25.2056 57.9736 34.4023 57.9736C43.5989 57.9734 51.0818 50.4905 51.082 41.2939C51.082 32.0971 43.599 24.6145 34.4023 24.6143Z" fill="#000000" stroke="#F9FFF9" stroke-width="0.3"/>
+          <path d="M34.7368 34.0431C35.1153 34.0433 35.4224 34.3511 35.4224 34.7296V48.6573C35.4224 49.0363 35.1152 49.3436 34.7368 49.3439C34.3582 49.3439 34.0503 49.036 34.0503 48.6573V34.7296C34.0503 34.351 34.3582 34.0431 34.7368 34.0431Z" fill="#000000" stroke="#000000" stroke-width="0.3"/>
+          <path d="M34.252 34.2455C34.5196 33.9778 34.954 33.9778 35.2217 34.2455L39.5068 38.5316C39.7746 38.7995 39.7747 39.2335 39.5068 39.5013L39.5059 39.5004C39.372 39.6344 39.197 39.7015 39.0225 39.7015C38.8474 39.7015 38.6708 39.635 38.5371 39.5013L34.7363 35.6996L30.9355 39.5013C30.668 39.769 30.2335 39.769 29.9658 39.5013C29.698 39.2335 29.6982 38.7995 29.9658 38.5316L34.252 34.2455Z" fill="#000000" stroke="#000000" stroke-width="0.3"/>
+        </svg>
+        <p class="text-black font-semibold">
+          Kéo & thả tệp hoặc
+          <span class="text-[#1175bc] font-semibold cursor-pointer hover:underline">chọn tệp từ thiết bị</span>
+        </p>
+        <p class="text-sm text-gray-400">Định dạng được hỗ trợ: CSV</p>
+        <input type="file" id="csvFileInput" class="hidden" accept=".csv">
+        <div id="progressBar" class="hidden">
+          <div id="fileName"></div>
+          <div id="progress"></div>
+        </div>
+        <div id="selectedFileName" class="selected-file"></div>
+      </div>
+    </div>
+    <div class="flex justify-end space-x-3 mt-6">
+      <button id="btnCancelFile" class="bg-[#808C94] text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#89A0B0]" onclick="document.getElementById('popupFile').classList.add('hidden')">Hủy</button>
+      <button id="uploadCsvBtn" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Tải lên</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Cập nhật sách -->
+<div id="editPopup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white rounded-xl w-[560px] p-6 relative">
+    <div class="flex justify-between item-center">
+      <h2 class="text-xl uppercase font-bold mb-4">Cập nhật sách</h2>
+    </div>
+    <div class="flex flex-col gap-2">
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Tiêu đề <span class="text-[#FE3D31]">*</span></label>
+        <input type="text" id="editTitle" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Tiêu đề">
+      </div>
+      <div class="col-span-2">
+        <label class="block mb-1 text-[10px] font-medium text-[#A6A9B8]">Mô tả <span class="text-[#FE3D31]">*</span></label>
+        <textarea id="editDescription" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm resize-none" rows="4" placeholder="Mô tả về sách..."></textarea>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Tác giả <span class="text-[#FE3D31]">*</span></label>
+        <input type="text" id="editAuthor" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Tác giả">
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Thể loại <span class="text-[#FE3D31]">*</span></label>
+        <div class="flex justify-between">
+          <input type="text" id="editGenre" class="w-[400px] bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Thể loại">
+          <button id="btnSuggestEditGenre" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Gợi ý từ AI</button>
+        </div>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Từ khóa <span class="text-[#FE3D31]">*</span></label>
+        <div class="flex justify-between">
+          <input type="text" id="editKeywords" class="w-[400px] bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Từ khóa">
+          <button id="btnSuggestEditTags" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Gợi ý từ AI</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Đối tượng <span class="text-[#FE3D31]">*</span></label>
+          <input type="text" id="editAudience" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Đối tượng">
+        </div>
+        <div>
+          <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Độ tuổi <span class="text-[#FE3D31]">*</span></label>
+          <input type="text" id="editAge" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Độ tuổi">
+        </div>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Độ khó <span class="text-[#FE3D31]">*</span></label>
+        <input type="text" id="editDifficulty" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="Độ khó">
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">URL <span class="text-[#FE3D31]">*</span></label>
+        <input type="text" id="editUrl" class="w-full bg-[#F9FCFF] border-2 border-[#A6A9B8] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" placeholder="https://....">
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end space-x-2">
+      <button id="btnCancelEdit" class="bg-[#808C94] text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#89A0B0]" onclick="document.getElementById('editPopup').classList.add('hidden')">Hủy</button>
+      <button id="btnSaveEdit" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Chi tiết sách -->
+<div id="detailPopup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+  <div class="bg-white rounded-xl w-[560px] p-6 relative">
+    <div class="flex justify-between item-center">
+      <h2 class="text-xl uppercase font-bold mb-4">Chi tiết sách</h2>
+    </div>
+    <div class="flex flex-col gap-2 overflow-y-auto max-h-[600px] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div class="mb-4 flex justify-center">
+        <img id="detailImage" src="" alt="Book Image" class="w-auto h-48 object-contain rounded-lg">
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Tiêu đề</label>
+        <input disabled type="text" id="detailTitle" class="w-full bg-[#F9FCFF] border-2 border-[#E9F7FE] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" readonly>
+      </div>
+      <div class="col-span-2">
+        <label class="block mb-1 text-[10px] font-medium text-[#A6A9B8]">Mô tả</label>
+        <textarea disabled id="detailDescription" class="w-full bg-[#F9FCFF] border-2 border-[#E9F7FE] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm resize-none" rows="4" readonly></textarea>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Tác giả</label>
+        <input disabled type="text" id="detailAuthor" class="w-full bg-[#F9FCFF] border-2 border-[#E9F7FE] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" readonly>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Thể loại</label>
+        <input disabled type="text" id="detailGenre" class="w-full bg-[#F9FCFF] border-2 border-[#E9F7FE] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" readonly>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Từ khóa</label>
+        <input disabled type="text" id="detailKeywords" class="w-full bg-[#F9FCFF] border-2 border-[#E9F7FE] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" readonly>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Đối tượng</label>
+          <input disabled type="text" id="detailAudience" class="w-full bg-[#F9FCFF] border-2 border-[#E9F7FE] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" readonly>
+        </div>
+        <div>
+          <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Độ tuổi</label>
+          <input disabled type="text" id="detailAge" class="w-full bg-[#F9FCFF] border-2 border-[#E9F7FE] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" readonly>
+        </div>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">Độ khó</label>
+        <input disabled type="text" id="detailDifficulty" class="w-full bg-[#F9FCFF] border-2 border-[#E9F7FE] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" readonly>
+      </div>
+      <div>
+        <label class="block mb-1 text-[10px] text-[#A6A9B8] font-medium">URL</label>
+        <input disabled type="text" id="detailUrl" class="w-full bg-[#F9FCFF] border-2 border-[#E9F7FE] rounded px-3 py-2 text-[#4C4C56] font-semibold text-sm" readonly>
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end space-x-2">
+      <button id="btnCloseDetail" class="bg-[#808C94] text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#89A0B0]" onclick="document.getElementById('detailPopup').classList.add('hidden')">Đóng</button>
+      <button id="btnReadBook" class="bg-black text-xs font-semibold text-white px-4 py-2 rounded-lg hover:bg-[#5A5C5D]">Đọc sách</button>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/admin.js"></script>
+<script src="../js/auth.js"></script>
+
+</body>
+</html>
